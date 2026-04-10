@@ -1,0 +1,75 @@
+import React, { useState } from 'react';
+import ProfileSummary from '../components/dashboard/ProfileSummary';
+import HealthTimeline from '../components/dashboard/HealthTimeline';
+import InsightsPanel from '../components/dashboard/InsightsPanel';
+
+const Dashboard = () => {
+  const [activeTab, setActiveTab] = useState('Overview');
+
+  const tabs = ['Overview', 'Medical Records', 'Procedures', 'Appointments', 'Documents'];
+
+  return (
+    <div className="p-8 pb-20">
+      <div className="mb-8 flex justify-between items-center">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-800">Welcome Back, Rohan</h1>
+          <p className="text-slate-500 mt-1">Here is what's happening with your health today.</p>
+        </div>
+        
+        <div className="flex gap-3">
+          <button className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-slate-700 font-medium hover:bg-slate-50 transition-colors shadow-sm">
+            Share Record
+          </button>
+          <button className="px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary-dark transition-colors shadow-sm shadow-primary/30">
+            + Upload Record
+          </button>
+        </div>
+      </div>
+
+      <ProfileSummary />
+
+      {/* Tabs Section */}
+      <div className="mb-6 border-b border-slate-200">
+        <div className="flex space-x-8">
+          {tabs.map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`py-4 px-1 relative text-sm font-medium transition-colors ${
+                activeTab === tab 
+                  ? 'text-primary' 
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              {tab}
+              {activeTab === tab && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-t-full"></div>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Main Grid: Timeline + AI Insights */}
+      {activeTab === 'Overview' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2">
+            <HealthTimeline />
+          </div>
+          <div className="lg:col-span-1">
+            <InsightsPanel />
+          </div>
+        </div>
+      )}
+
+      {activeTab !== 'Overview' && (
+        <div className="p-12 text-center text-slate-500 bg-white rounded-2xl border border-slate-100 border-dashed">
+          {activeTab} content will populate here based on database records.
+        </div>
+      )}
+
+    </div>
+  );
+};
+
+export default Dashboard;
