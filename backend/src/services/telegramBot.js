@@ -13,8 +13,18 @@ export const initTelegramBot = () => {
     return;
   }
 
+  if (bot) return bot;
+
   // Polling for development
   bot = new TelegramBot(process.env.TELEGRAM_BOT_TOKEN, { polling: true });
+
+  bot.on('polling_error', (error) => {
+    if (error.code === 'ETELEGRAM' && error.message.includes('409 Conflict')) {
+      // Don't flood logs for 409 (another instance is already handling updates)
+    } else {
+      console.error('Telegram Polling Error:', error.message);
+    }
+  });
 
   bot.on('message', async (msg) => {
     const chatId = msg.chat.id;
@@ -35,11 +45,11 @@ export const initTelegramBot = () => {
         const response = await axios.get(fileLink, { responseType: 'arraybuffer' });
         const imageBuffer = Buffer.from(response.data);
         
-        // OCR
-        const text = await extractTextFromImageBuffer(imageBuffer);
+        // OCR with OCR.space
+        const text = await extractTextFromImageBuffer(imageBuffer, 'image/jpeg');
         
         if (!text) {
-          bot.sendMessage(chatId, 'Could not extract text from the image. Please try a clearer format.');
+          bot.sendMessage(chatId, 'Could not extract text from the image. Please try a clearer photo.');
           return;
         }
 
@@ -76,4 +86,13 @@ export const initTelegramBot = () => {
   });
 
   console.log('Telegram Bot Initialized');
+  return bot;
+};
+
+export const stopTelegramBot = async () => {
+  if (bot && bot.isPolling()) {
+    console.log('Stopping Telegram Bot polling...');
+    await bot.stopPolling();
+    bot = null;
+  }
 };

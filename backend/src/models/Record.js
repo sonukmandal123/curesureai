@@ -2,27 +2,15 @@ import mongoose from 'mongoose';
 
 const recordSchema = new mongoose.Schema(
   {
-    patient: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    fileUrl: { type: String, required: true },
+    extractedText: { type: String },
+    type: { type: String, enum: ['prescription', 'report'], default: 'report' },
+    issue: { type: String },
+    medications: [{ type: String }],
     doctorName: { type: String },
-    type: { type: String, enum: ['Prescription', 'Lab Report', 'Scan', 'Note'], required: true },
-    title: { type: String, required: true },
-    date: { type: Date, default: Date.now },
-    description: { type: String },
-    fileUrl: { type: String },
-    
-    // AI Extracted Data for Prescriptions
-    medications: [
-      {
-        name: { type: String },
-        dosage: { type: String },
-        frequency: { type: String },
-        duration: { type: String }
-      }
-    ],
-    
-    // Tracking processing state
-    aiProcessed: { type: Boolean, default: false },
-    source: { type: String, enum: ['Manual', 'Telegram', 'Doctor'], default: 'Manual' }
+    date: { type: String },
+    reportType: { type: String }, // MRI, Blood, X-ray, Urine etc
   },
   { timestamps: true }
 );

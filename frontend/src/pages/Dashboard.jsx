@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import ProfileSummary from '../components/dashboard/ProfileSummary';
 import HealthTimeline from '../components/dashboard/HealthTimeline';
 import InsightsPanel from '../components/dashboard/InsightsPanel';
+import CurrentMedications from '../components/dashboard/CurrentMedications';
 import api from '../api/api';
 import { Loader2 } from 'lucide-react';
 
@@ -22,14 +23,14 @@ const Dashboard = () => {
         setUser(userInfo);
 
         // Parallel fetching
-        const [recordsRes, statsRes, insightsRes] = await Promise.all([
+        const [recordsRes, userRes, insightsRes] = await Promise.all([
           api.get('/records'),
-          api.get('/records/profile'),
+          api.get('/users/me'),
           api.get('/records/insights')
         ]);
 
         setRecords(recordsRes.data);
-        setStats(statsRes.data);
+        setUser(userRes.data);
         setInsights(insightsRes.data);
       } catch (err) {
         console.error('Fetch error:', err);
@@ -73,7 +74,10 @@ const Dashboard = () => {
         </div>
       </div>
 
-      <ProfileSummary user={user} stats={stats} />
+      <ProfileSummary user={user} />
+
+      {/* Current Medications */}
+      <CurrentMedications records={records} />
 
       {/* Tabs Section */}
       <div className="mb-6 border-b border-slate-200">

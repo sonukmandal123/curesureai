@@ -4,7 +4,10 @@ import Sidebar from './components/Sidebar';
 import TopHeader from './components/TopHeader';
 import Dashboard from './pages/Dashboard';
 import Documents from './pages/Documents';
+import Settings from './pages/Settings';
 import Auth from './pages/Auth';
+import Records from './pages/Records';
+import DoctorVisits from './pages/DoctorVisits';
 import { Navigate } from 'react-router-dom';
 
 const ProtectedRoute = ({ children }) => {
@@ -29,7 +32,9 @@ function App() {
                     <Routes>
                       <Route path="/" element={<Dashboard />} />
                       <Route path="/documents" element={<Documents />} />
-                      <Route path="/records" element={<div className="p-8 text-slate-500">My Records coming soon...</div>} />
+                      <Route path="/settings" element={<Settings />} />
+                      <Route path="/records" element={<Records />} />
+                      <Route path="/visits" element={<DoctorVisits />} />
                     </Routes>
                   </main>
                 </div>

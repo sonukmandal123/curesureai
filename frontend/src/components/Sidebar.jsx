@@ -1,12 +1,11 @@
 import React from 'react';
-import { 
-  LayoutDashboard, 
-  Users, 
-  Calendar, 
-  MessageSquare, 
-  Bell, 
-  FolderOpen, 
-  Settings 
+import {
+  LayoutDashboard,
+  Users,
+  Calendar,
+  Stethoscope,
+  FolderOpen,
+  Settings
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -16,9 +15,8 @@ const Sidebar = () => {
   const navItems = [
     { name: 'Overview', icon: LayoutDashboard, path: '/' },
     { name: 'My Records', icon: Users, path: '/records' },
+    { name: 'Doctor Visits', icon: Stethoscope, path: '/visits' },
     { name: 'Appointments', icon: Calendar, path: '/appointments' },
-    { name: 'Messages', icon: MessageSquare, path: '/messages' },
-    { name: 'Notifications', icon: Bell, path: '/notifications' },
     { name: 'Documents', icon: FolderOpen, path: '/documents' },
     { name: 'Settings', icon: Settings, path: '/settings' },
   ];
@@ -36,18 +34,17 @@ const Sidebar = () => {
 
       <nav className="flex-1 px-4 py-6 space-y-2">
         {navItems.map((item) => {
-          const isActive = location.pathname === item.path || 
-                          (item.path !== '/' && location.pathname.startsWith(item.path));
-          
+          const isActive = location.pathname === item.path ||
+            (item.path !== '/' && location.pathname.startsWith(item.path));
+
           return (
             <Link
               key={item.name}
               to={item.path}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
-                isActive 
-                  ? 'bg-blue-50 text-primary font-medium' 
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${isActive
+                  ? 'bg-blue-50 text-primary font-medium'
                   : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
-              }`}
+                }`}
             >
               <item.icon className={`w-5 h-5 ${isActive ? 'text-primary' : 'text-slate-400'}`} />
               {item.name}
