@@ -1,8 +1,8 @@
 import TelegramBot from 'node-telegram-bot-api';
 import User from '../models/User.js';
 import Record from '../models/Record.js';
-import { extractTextFromImageBuffer } from './visionService.js';
-import { processMedicalText } from './geminiService.js';
+import { extractTextFromImageBuffer } from './ocrService.js';
+import { processMedicalText } from './aiService.js';
 import axios from 'axios';
 
 let bot;
@@ -44,16 +44,21 @@ export const initTelegramBot = () => {
         }
 
         // AI Structuring
-        bot.sendMessage(chatId, 'Text extracted successfully. Structuring data...');
-        const medications = await processMedicalText(text);
+        bot.sendMessage(chatId, 'Text extracted successfully. Structuring data with Llama3...');
+        const aiResult = await processMedicalText(text);
 
-        // We would ideally link this to the actual user. For now we will just create a generic record or reply.
-        // In a full implementation, you'd authorize the user first in Telegram.
+        const medicines = aiResult.medicines || [];
         
-        let responseMsg = '✅ Prescription processed!\n\nExtracted Medications:\n';
-        if (medications.length > 0) {
-          medications.forEach(m => {
-            responseMsg += `- ${m.name}: ${m.dosage} (${m.frequency})\n`;
+        let responseMsg = `✅ Prescription processed for: ${aiResult.patient_name || 'Individual'}\n`;
+        if (aiResult.diagnosis) responseMsg += `Diagnosis: ${aiResult.diagnosis}\n`;
+        responseMsg += `\nExtracted Medications:\n`;
+
+        if (medicines.length > 0) {
+          medicines.forEach(m => {
+            const medInfo = typeof m === 'object' 
+              ? `${m.name}: ${m.dosage || ''} (${m.frequency || ''})`
+              : m;
+            responseMsg += `- ${medInfo}\n`;
           });
         } else {
           responseMsg += 'No specific medications detected securely.';
