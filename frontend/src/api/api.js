@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: '/api', // Proxied by Vite to http://localhost:5000/api
+  baseURL: `${import.meta.env.VITE_API_URL || ''}/api`,
 });
 
 // Automatically add token to headers if it exists
