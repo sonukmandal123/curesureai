@@ -12,6 +12,7 @@ const userSchema = new mongoose.Schema(
     gender: { type: String, enum: ['Male', 'Female', 'Other'] },
     address: { type: String },
     profileImage: { type: String },
+    telegramChatId: { type: String },  // Links Telegram bot to web account
     
     // Medical Info
     insuranceProvider: { type: String },

@@ -16,7 +16,6 @@ const Sidebar = () => {
     { name: 'Overview', icon: LayoutDashboard, path: '/' },
     { name: 'My Records', icon: Users, path: '/records' },
     { name: 'Doctor Visits', icon: Stethoscope, path: '/visits' },
-    { name: 'Appointments', icon: Calendar, path: '/appointments' },
     { name: 'Documents', icon: FolderOpen, path: '/documents' },
     { name: 'Settings', icon: Settings, path: '/settings' },
   ];
@@ -42,8 +41,8 @@ const Sidebar = () => {
               key={item.name}
               to={item.path}
               className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${isActive
-                  ? 'bg-blue-50 text-primary font-medium'
-                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
+                ? 'bg-blue-50 text-primary font-medium'
+                : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
                 }`}
             >
               <item.icon className={`w-5 h-5 ${isActive ? 'text-primary' : 'text-slate-400'}`} />

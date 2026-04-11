@@ -16,7 +16,7 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [showShare, setShowShare] = useState(false);
 
-  const tabs = ['Overview', 'Medical Records', 'Procedures', 'Appointments', 'Documents'];
+  const tabs = ['Overview'];
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -62,15 +62,15 @@ const Dashboard = () => {
           </h1>
           <p className="text-slate-500 mt-1">Here is what's happening with your health today.</p>
         </div>
-        
+
         <div className="flex gap-3">
-          <button 
+          <button
             onClick={() => setShowShare(true)}
             className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-slate-700 font-medium hover:bg-slate-50 transition-colors shadow-sm"
           >
             Share Record
           </button>
-          <button 
+          <button
             onClick={() => window.location.href = '/documents'}
             className="px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary-dark transition-colors shadow-sm shadow-primary/30"
           >
@@ -91,11 +91,10 @@ const Dashboard = () => {
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`py-4 px-1 relative text-sm font-medium transition-colors whitespace-nowrap ${
-                activeTab === tab 
-                  ? 'text-primary' 
+              className={`py-4 px-1 relative text-sm font-medium transition-colors whitespace-nowrap ${activeTab === tab
+                  ? 'text-primary'
                   : 'text-slate-500 hover:text-slate-800'
-              }`}
+                }`}
             >
               {tab}
               {activeTab === tab && (
