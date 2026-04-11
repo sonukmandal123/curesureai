@@ -1,11 +1,11 @@
 import crypto from 'crypto';
-import axios from 'axios';
 import Record from '../models/Record.js';
 import SharedPdf from '../models/SharedPdf.js';
-import { createPdfFromImages, uploadPdfToCloudinary, generateQRCode } from '../services/shareService.js';
+import { generateQRCode } from '../services/shareService.js';
 
 /**
- * Generate a shareable PDF + QR code from selected records
+ * Generate a shareable link + QR code from selected records
+ * Stores original Cloudinary file URLs directly (no PDF conversion)
  * @route POST /api/records/share
  */
 export const shareRecords = async (req, res) => {
@@ -16,7 +16,7 @@ export const shareRecords = async (req, res) => {
       return res.status(400).json({ message: 'Please select at least one record to share.' });
     }
 
-    console.log('[Share] Generating PDF for', recordIds.length, 'records...');
+    console.log('[Share] Sharing', recordIds.length, 'records...');
 
     // Fetch selected records for this user
     const records = await Record.find({
@@ -33,38 +33,27 @@ export const shareRecords = async (req, res) => {
       return res.status(400).json({ message: 'Selected records have no files attached.' });
     }
 
-    // 1. Create PDF
-    console.log('[Share] 1. Creating PDF from', fileUrls.length, 'files...');
-    const pdfBuffer = await createPdfFromImages(fileUrls);
-
-    // 2. Upload to Cloudinary (raw storage)
-    console.log('[Share] 2. Uploading PDF to Cloudinary...');
-    const cloudResult = await uploadPdfToCloudinary(pdfBuffer);
-    const rawPdfUrl = cloudResult.secure_url;
-    console.log('[Share] Cloudinary done:', rawPdfUrl);
-
-    // 3. Create a short share ID and save to DB
-    const shareId = crypto.randomBytes(6).toString('hex'); // 12-char hex ID
+    // 1. Create a short share ID and save file URLs to DB
+    const shareId = crypto.randomBytes(6).toString('hex');
     await SharedPdf.create({
       shareId,
-      pdfUrl: rawPdfUrl,
+      fileUrls,
       userId: req.user._id,
       recordCount: records.length,
     });
 
-    // 4. Build the public view URL (frontend page for a professional experience)
-    const baseUrl = `${req.protocol}://${req.get('host')}`;
-    const viewUrl = `${baseUrl}/shared/${shareId}`;
-    console.log('[Share] View URL:', viewUrl);
+    // 2. QR encodes the direct Cloudinary image URL
+    const directUrl = fileUrls[0];
+    console.log('[Share] Direct URL for QR:', directUrl);
 
-    // 5. Generate QR code pointing to our view endpoint
-    console.log('[Share] 3. Generating QR code...');
-    const qrCodeDataUrl = await generateQRCode(viewUrl);
+    // 3. Generate QR code pointing to the Cloudinary image
+    console.log('[Share] Generating QR code...');
+    const qrCodeDataUrl = await generateQRCode(directUrl);
 
     res.json({
       message: 'Records shared successfully',
-      pdfUrl: viewUrl,          // Opens PDF in browser
-      downloadUrl: rawPdfUrl,   // Direct Cloudinary download
+      pdfUrl: directUrl,
+      downloadUrl: directUrl,     // Direct Cloudinary link
       qrCode: qrCodeDataUrl,
       recordCount: records.length,
     });
@@ -75,7 +64,7 @@ export const shareRecords = async (req, res) => {
 };
 
 /**
- * Serve a shared PDF inline in the browser (PUBLIC - no auth required)
+ * Redirect to the original file (PUBLIC - no auth required)
  * @route GET /api/share/:shareId
  */
 export const viewSharedPdf = async (req, res) => {
@@ -96,17 +85,8 @@ export const viewSharedPdf = async (req, res) => {
       `);
     }
 
-    // Fetch the PDF from Cloudinary
-    const pdfResponse = await axios.get(shared.pdfUrl, {
-      responseType: 'arraybuffer',
-      timeout: 30000,
-    });
-
-    // Serve the PDF with inline headers so the browser displays it
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', 'inline; filename="CureSure_Medical_Records.pdf"');
-    res.setHeader('Cache-Control', 'public, max-age=3600');
-    res.send(Buffer.from(pdfResponse.data));
+    // Redirect to the first file URL (Cloudinary image)
+    res.redirect(shared.fileUrls[0]);
   } catch (error) {
     console.error('[Share View Error]:', error.message);
     res.status(500).send('Failed to load the shared document.');
@@ -128,7 +108,7 @@ export const getShareInfo = async (req, res) => {
 
     res.json({
       shareId: shared.shareId,
-      pdfUrl: shared.pdfUrl,
+      fileUrls: shared.fileUrls,
       recordCount: shared.recordCount,
       createdAt: shared.createdAt,
     });

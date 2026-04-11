@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 const sharedPdfSchema = new mongoose.Schema(
   {
     shareId: { type: String, required: true, unique: true },
-    pdfUrl: { type: String, required: true },   // Cloudinary raw URL
+    fileUrls: [{ type: String }],               // Original Cloudinary image URLs
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     recordCount: { type: Number, default: 1 },
   },

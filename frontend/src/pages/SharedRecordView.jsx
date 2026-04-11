@@ -162,31 +162,52 @@ const SharedRecordView = () => {
               </div>
             </div>
 
+            {/* Image Previews */}
+            <div className="space-y-4 mb-6">
+              <p className="text-[10px] uppercase tracking-widest text-slate-400 font-black">Medical Documents</p>
+              {shareData.fileUrls && shareData.fileUrls.map((url, idx) => (
+                <a
+                  key={idx}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block rounded-2xl overflow-hidden border-2 border-slate-100 hover:border-blue-300 transition-all shadow-sm hover:shadow-lg"
+                >
+                  <img
+                    src={url}
+                    alt={`Medical Record ${idx + 1}`}
+                    className="w-full h-auto"
+                    loading="lazy"
+                  />
+                </a>
+              ))}
+            </div>
+
             {/* Action Buttons */}
             <div className="space-y-3">
               <a
-                href={`/api/share/${shareId}`}
+                href={shareData.fileUrls?.[0]}
                 target="_blank"
                 rel="noopener noreferrer"
-                id="view-pdf-button"
+                id="view-record-button"
                 className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-r from-sky-500 to-blue-600 text-white rounded-2xl font-bold text-base hover:from-sky-600 hover:to-blue-700 transition-all shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/40 hover:-translate-y-0.5 active:translate-y-0"
               >
                 <Eye className="w-5 h-5" />
-                View Medical Records
+                Open Full Image
               </a>
 
               <div className="grid grid-cols-2 gap-3">
                 <a
-                  href={shareData.pdfUrl}
+                  href={shareData.fileUrls?.[0]}
                   download
-                  id="download-pdf-button"
+                  id="download-button"
                   className="flex items-center justify-center gap-2 px-4 py-3 bg-white border-2 border-slate-200 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-50 hover:border-slate-300 transition-all"
                 >
                   <Download className="w-4 h-4" />
-                  Download PDF
+                  Download
                 </a>
                 <a
-                  href={shareData.pdfUrl}
+                  href={shareData.fileUrls?.[0]}
                   target="_blank"
                   rel="noopener noreferrer"
                   id="direct-link-button"
