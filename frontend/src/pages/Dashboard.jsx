@@ -3,6 +3,7 @@ import ProfileSummary from '../components/dashboard/ProfileSummary';
 import HealthTimeline from '../components/dashboard/HealthTimeline';
 import InsightsPanel from '../components/dashboard/InsightsPanel';
 import CurrentMedications from '../components/dashboard/CurrentMedications';
+import ShareRecordModal from '../components/dashboard/ShareRecordModal';
 import api from '../api/api';
 import { Loader2 } from 'lucide-react';
 
@@ -13,6 +14,7 @@ const Dashboard = () => {
   const [records, setRecords] = useState([]);
   const [insights, setInsights] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showShare, setShowShare] = useState(false);
 
   const tabs = ['Overview', 'Medical Records', 'Procedures', 'Appointments', 'Documents'];
 
@@ -62,7 +64,10 @@ const Dashboard = () => {
         </div>
         
         <div className="flex gap-3">
-          <button className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-slate-700 font-medium hover:bg-slate-50 transition-colors shadow-sm">
+          <button 
+            onClick={() => setShowShare(true)}
+            className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-slate-700 font-medium hover:bg-slate-50 transition-colors shadow-sm"
+          >
             Share Record
           </button>
           <button 
@@ -119,6 +124,8 @@ const Dashboard = () => {
         </div>
       )}
 
+      {/* Share Modal */}
+      <ShareRecordModal isOpen={showShare} onClose={() => setShowShare(false)} />
     </div>
   );
 };

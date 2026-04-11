@@ -6,6 +6,7 @@ import uploadRoutes from "./routes/uploadRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import recordRoutes from "./routes/recordRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import shareRoutes from "./routes/shareRoutes.js";
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.use("/api/upload", uploadRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/records", recordRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/share", shareRoutes);  // Public - no auth
 
 // Basic Health Check Route
 app.get('/', (req, res) => {

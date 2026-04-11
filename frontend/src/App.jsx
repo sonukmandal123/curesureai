@@ -8,6 +8,7 @@ import Settings from './pages/Settings';
 import Auth from './pages/Auth';
 import Records from './pages/Records';
 import DoctorVisits from './pages/DoctorVisits';
+import SharedRecordView from './pages/SharedRecordView';
 import { Navigate } from 'react-router-dom';
 
 const ProtectedRoute = ({ children }) => {
@@ -20,6 +21,7 @@ function App() {
     <Router>
       <Routes>
         <Route path="/auth" element={<Auth />} />
+        <Route path="/shared/:shareId" element={<SharedRecordView />} />
         <Route 
           path="*" 
           element={
