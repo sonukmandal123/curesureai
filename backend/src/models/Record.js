@@ -6,8 +6,15 @@ const recordSchema = new mongoose.Schema(
     fileUrl: { type: String, required: true },
     extractedText: { type: String },
     type: { type: String, enum: ['prescription', 'report'], default: 'report' },
-    issue: { type: String },
-    medications: [{ type: String }],
+    diagnosis: { type: String },
+    medicines: [
+      {
+        name: { type: String },
+        dosage: { type: String },
+        frequency: { type: String },
+        duration: { type: String }
+      }
+    ],
     doctorName: { type: String },
     date: { type: String },
     reportType: { type: String }, // MRI, Blood, X-ray, Urine etc

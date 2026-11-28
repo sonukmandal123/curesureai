@@ -1,24 +1,21 @@
 import crypto from 'crypto';
 import Record from '../models/Record.js';
-import SharedPdf from '../models/SharedPdf.js';
+import Share from '../models/Share.js';
+import User from '../models/User.js';
 import { generateQRCode } from '../services/shareService.js';
 
 /**
- * Generate a shareable link + QR code from selected records
- * Stores original Cloudinary file URLs directly (no PDF conversion)
+ * Generate a secure shareable link for records
  * @route POST /api/records/share
  */
 export const shareRecords = async (req, res) => {
   try {
-    const { recordIds } = req.body;
+    const { recordIds, expiryDays = 1, pin } = req.body;
 
     if (!recordIds || !Array.isArray(recordIds) || recordIds.length === 0) {
       return res.status(400).json({ message: 'Please select at least one record to share.' });
     }
 
-    console.log('[Share] Sharing', recordIds.length, 'records...');
-
-    // Fetch selected records for this user
     const records = await Record.find({
       _id: { $in: recordIds },
       user: req.user._id,
@@ -28,89 +25,108 @@ export const shareRecords = async (req, res) => {
       return res.status(404).json({ message: 'No matching records found.' });
     }
 
-    const fileUrls = records.map(r => r.fileUrl).filter(Boolean);
-    if (fileUrls.length === 0) {
-      return res.status(400).json({ message: 'Selected records have no files attached.' });
-    }
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + parseInt(expiryDays, 10));
 
-    // 1. Create a short share ID and save file URLs to DB
-    const shareId = crypto.randomBytes(6).toString('hex');
-    await SharedPdf.create({
+    const shareId = crypto.randomUUID(); // Better standard UUID
+    await Share.create({
       shareId,
-      fileUrls,
       userId: req.user._id,
-      recordCount: records.length,
+      recordIds: records.map(r => r._id),
+      expiresAt,
+      accessToken: pin || null,
     });
 
-    // 2. QR encodes the direct Cloudinary image URL
-    const directUrl = fileUrls[0];
-    console.log('[Share] Direct URL for QR:', directUrl);
-
-    // 3. Generate QR code pointing to the Cloudinary image
-    console.log('[Share] Generating QR code...');
-    const qrCodeDataUrl = await generateQRCode(directUrl);
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5174';
+    const shareUrl = `${frontendUrl}/shared/${shareId}`;
+    
+    console.log('[Share] New Link Generated:', shareUrl);
+    const qrCodeDataUrl = await generateQRCode(shareUrl);
 
     res.json({
       message: 'Records shared successfully',
-      pdfUrl: directUrl,
-      downloadUrl: directUrl,     // Direct Cloudinary link
+      shareId,
+      shareUrl,
       qrCode: qrCodeDataUrl,
-      recordCount: records.length,
+      expiresAt,
+      requiresPin: !!pin
     });
   } catch (error) {
     console.error('[Share Error]:', error.message);
-    res.status(500).json({ message: 'Failed to generate share package', error: error.message });
+    res.status(500).json({ message: 'Failed to generate share link', error: error.message });
   }
 };
 
 /**
- * Redirect to the original file (PUBLIC - no auth required)
- * @route GET /api/share/:shareId
+ * Validates PIN and fetches the shared records (PUBLIC for doctors)
+ * @route POST /api/share/:shareId/view
  */
-export const viewSharedPdf = async (req, res) => {
+export const viewSharedRecords = async (req, res) => {
   try {
     const { shareId } = req.params;
+    const { pin } = req.body;
 
-    const shared = await SharedPdf.findOne({ shareId });
-    if (!shared) {
-      return res.status(404).send(`
-        <html>
-          <body style="font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f8fafc;">
-            <div style="text-align: center;">
-              <h1 style="color: #334155;">Link Expired</h1>
-              <p style="color: #64748b;">This shared medical record is no longer available.</p>
-            </div>
-          </body>
-        </html>
-      `);
+    const session = await Share.findOne({ shareId }).populate('userId', 'name bloodGroup allergies chronicConditions');
+    
+    if (!session) {
+      return res.status(404).json({ message: 'Share link missing or has expired.' });
     }
 
-    // Redirect to the first file URL (Cloudinary image)
-    res.redirect(shared.fileUrls[0]);
+    if (session.expiresAt < new Date()) {
+       return res.status(403).json({ message: 'This share link has expired.' });
+    }
+
+    if (session.accessToken && session.accessToken !== pin) {
+       return res.status(401).json({ message: 'Invalid PIN provided.' });
+    }
+
+    // Fetch the detailed records
+    const records = await Record.find({ _id: { $in: session.recordIds } }).sort({ date: -1 });
+
+    res.json({
+      patientName: session.userId.name,
+      emergencyProfile: {
+        bloodGroup: session.userId.bloodGroup,
+        allergies: session.userId.allergies,
+        chronicConditions: session.userId.chronicConditions
+      },
+      records: records.map(r => ({
+        id: r._id,
+        type: r.type,
+        diagnosis: r.diagnosis || r.issue,
+        medicines: r.medicines || [],
+        medications: r.medications || [], // Fallback for legacy data
+        doctorName: r.doctorName,
+        date: r.date,
+        reportType: r.reportType,
+        fileUrl: r.fileUrl // fallback for Original Scan button
+      })),
+      expiresAt: session.expiresAt
+    });
   } catch (error) {
     console.error('[Share View Error]:', error.message);
-    res.status(500).send('Failed to load the shared document.');
+    res.status(500).json({ message: 'Failed to load the shared document.' });
   }
 };
 
 /**
- * Return share metadata as JSON (for the frontend page)
+ * Ping share metadata to see if it requires a PIN
  * @route GET /api/share/:shareId/info
  */
 export const getShareInfo = async (req, res) => {
   try {
     const { shareId } = req.params;
+    const session = await Share.findOne({ shareId }).populate('userId', 'name');
 
-    const shared = await SharedPdf.findOne({ shareId });
-    if (!shared) {
+    if (!session || session.expiresAt < new Date()) {
       return res.status(404).json({ message: 'Share not found or expired.' });
     }
 
     res.json({
-      shareId: shared.shareId,
-      fileUrls: shared.fileUrls,
-      recordCount: shared.recordCount,
-      createdAt: shared.createdAt,
+      patientName: session.userId.name,
+      requiresPin: !!session.accessToken,
+      recordCount: session.recordIds.length,
+      expiresAt: session.expiresAt
     });
   } catch (error) {
     console.error('[Share Info Error]:', error.message);

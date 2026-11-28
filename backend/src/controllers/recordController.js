@@ -63,27 +63,14 @@ export const uploadRecord = async (req, res) => {
     const aiData = await extractMedicalData(extractedText || "No text provided.");
     console.log('[Pipeline] Groq categorization finished:', JSON.stringify(aiData, null, 2));
 
-    // Normalize medications: AI might return objects or strings
-    let meds = [];
-    if (Array.isArray(aiData.medications)) {
-      meds = aiData.medications.map(m => {
-        if (typeof m === 'string') return m;
-        if (typeof m === 'object' && m !== null) {
-          // Convert {name: "Amox", dosage: "500mg"} → "Amox 500mg"
-          return [m.name, m.dosage, m.frequency, m.duration].filter(Boolean).join(' - ');
-        }
-        return String(m);
-      });
-    }
-
     // 4. Save to Database
     const newRecord = new Record({
       user: req.user._id,
       fileUrl: cloudinaryResult.secure_url,
       extractedText: extractedText || "No readable text detected.",
       type: aiData.type || 'report',
-      issue: aiData.issue || aiData.diagnosis || 'General Medical Record',
-      medications: meds,
+      diagnosis: aiData.diagnosis || aiData.issue || 'General Medical Record',
+      medicines: Array.isArray(aiData.medicines) ? aiData.medicines : [],
       doctorName: aiData.doctor_name || '',
       date: aiData.date || '',
       reportType: aiData.report_type || ''
@@ -146,7 +133,7 @@ export const getDashboardInsights = async (req, res) => {
       return res.json([{ type: 'success', title: 'Welcome!', description: 'Upload your first record to see AI insights.' }]);
     }
 
-    const timelineText = records.map(r => `${r.date || 'Unknown'}: ${r.type} - ${r.issue || 'General'}`).join('\n');
+    const timelineText = records.map(r => `${r.date || 'Unknown'}: ${r.type} - ${r.diagnosis || 'General'}`).join('\n');
     const insights = await generateHealthInsights(timelineText);
     
     res.json(insights);
@@ -167,8 +154,8 @@ export const getVisitSummaries = async (req, res) => {
       doctorName: record.doctorName || 'Unknown Doctor',
       date: record.date || '',
       type: record.type || 'report',
-      issue: record.issue || 'General Consultation',
-      medications: record.medications || [],
+      diagnosis: record.diagnosis || 'General Consultation',
+      medicines: record.medicines || [],
       reportType: record.reportType || '',
       fileUrl: record.fileUrl || '',
       createdAt: record.createdAt,

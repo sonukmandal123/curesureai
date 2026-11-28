@@ -122,15 +122,23 @@ const DoctorVisits = () => {
                           {/* Issue / Diagnosis */}
                           <h3 className="text-base font-bold text-slate-800 mb-1.5 group-hover:text-primary transition-colors">
                             {isPrescription
-                              ? (visit.issue || 'General Consultation')
-                              : (visit.reportType || visit.issue || 'Health Checkup')}
+                              ? (visit.diagnosis || visit.issue || 'General Consultation')
+                              : (visit.reportType || visit.diagnosis || visit.issue || 'Health Checkup')}
                           </h3>
 
                           {/* Medications or Report Info */}
-                          {isPrescription && visit.medications.length > 0 ? (
+                          {isPrescription && (visit.medicines?.length > 0 || visit.medications?.length > 0) ? (
                             <div className="flex flex-wrap gap-1.5 mt-2">
-                              {visit.medications.map((med, i) => (
-                                <span key={i} className="px-2.5 py-1 bg-blue-50 text-primary rounded-md text-[11px] font-bold border border-blue-100">
+                              {/* New Structured Medicines */}
+                              {visit.medicines?.map((med, i) => (
+                                <span key={`med-${i}`} className="px-2.5 py-1 bg-blue-50 text-primary rounded-md text-[11px] font-bold border border-blue-100 flex flex-col">
+                                  <span>{med.name}</span>
+                                  {med.dosage && <span className="text-[10px] opacity-70">{med.dosage}</span>}
+                                </span>
+                              ))}
+                              {/* Legacy Medications */}
+                              {(!visit.medicines || visit.medicines.length === 0) && visit.medications?.map((med, i) => (
+                                <span key={`legacy-${i}`} className="px-2.5 py-1 bg-slate-50 text-slate-600 rounded-md text-[11px] font-bold border border-slate-100 italic">
                                   {med}
                                 </span>
                               ))}

@@ -6,22 +6,44 @@ const CurrentMedications = ({ records }) => {
   const medicationMap = new Map();
 
   (records || [])
-    .filter(r => r.medications && r.medications.length > 0)
     .forEach(record => {
-      record.medications.forEach(med => {
-        const medName = typeof med === 'string' ? med.trim() : String(med).trim();
-        if (!medName) return;
+      // Handle new structured medicines
+      if (record.medicines && record.medicines.length > 0) {
+        record.medicines.forEach(med => {
+          const medName = med.name?.trim();
+          if (!medName) return;
 
-        // Keep the most recent prescription's data for each unique medication
-        if (!medicationMap.has(medName.toLowerCase())) {
-          medicationMap.set(medName.toLowerCase(), {
-            name: medName,
-            doctor: record.doctorName || 'Doctor',
-            date: record.date || '',
-            issue: record.issue || '',
-          });
-        }
-      });
+          const key = medName.toLowerCase();
+          if (!medicationMap.has(key)) {
+            medicationMap.set(key, {
+              name: medName,
+              dosage: med.dosage,
+              frequency: med.frequency,
+              doctor: record.doctorName || 'Doctor',
+              date: record.date || '',
+              diagnosis: record.diagnosis || record.issue || 'General Health',
+            });
+          }
+        });
+      }
+      
+      // Fallback for legacy medications array if any still exist
+      else if (record.medications && record.medications.length > 0) {
+        record.medications.forEach(med => {
+          const medName = typeof med === 'string' ? med.trim() : String(med).trim();
+          if (!medName) return;
+
+          const key = medName.toLowerCase();
+          if (!medicationMap.has(key)) {
+            medicationMap.set(key, {
+              name: medName,
+              doctor: record.doctorName || 'Doctor',
+              date: record.date || '',
+              diagnosis: record.diagnosis || record.issue || 'General Health',
+            });
+          }
+        });
+      }
     });
 
   const medications = Array.from(medicationMap.values());
@@ -56,8 +78,10 @@ const CurrentMedications = ({ records }) => {
                 {/* Tooltip on hover */}
                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-slate-800 text-white text-[11px] rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-10 pointer-events-none">
                   <div className="font-bold flex items-center gap-1"><Stethoscope className="w-3 h-3" /> {med.doctor}</div>
-                  {med.date && <div className="text-slate-300 flex items-center gap-1 mt-0.5"><Clock className="w-3 h-3" />{med.date}</div>}
-                  {med.issue && <div className="text-slate-300 mt-0.5">For: {med.issue}</div>}
+                  {med.dosage && <div className="text-white font-semibold mt-0.5">Dosage: {med.dosage}</div>}
+                  {med.frequency && <div className="text-white/90 mt-0.5">Frequency: {med.frequency}</div>}
+                  {med.date && <div className="text-slate-300 flex items-center gap-1 mt-1"><Clock className="w-3 h-3" />{med.date}</div>}
+                  {med.diagnosis && <div className="text-slate-300 mt-0.5">For: {med.diagnosis}</div>}
                   <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px border-4 border-transparent border-t-slate-800" />
                 </div>
               </div>

@@ -220,16 +220,23 @@ DEFAULT: If uncertain, classify as "prescription" (most uploaded medical documen
 Return ONLY valid JSON in this exact format:
 {
   "type": "prescription" or "report",
-  "issue": "diagnosis or chief complaint if found, else empty string",
-  "medications": ["medicine1 name", "medicine2 name"],
+  "diagnosis": "diagnosis or chief complaint if found, else empty string",
+  "medicines": [
+    {
+      "name": "medicine name",
+      "dosage": "dosage (e.g. 500mg)",
+      "frequency": "frequency (e.g. OD, BD)",
+      "duration": "duration (e.g. 5 days)"
+    }
+  ],
   "doctor_name": "doctor name if found, else empty string",
   "date": "date if found in any format, else empty string",
-  "report_type": "only for reports: Blood Test, MRI, X-ray, Urine Test, CT Scan, ECG, etc. Empty string for prescriptions"
+  "report_type": "only for reports. Empty string for prescriptions"
 }
 
 MEDICATION EXTRACTION RULES:
-- Extract ONLY the medicine/drug names as simple strings
-- Include dosage in the string if found, e.g. "Paracetamol 500mg"
+- Extract ONLY the medicine/drug names
+- Separate dosage, frequency, and duration into their respective keys. If missing, leave empty.
 - If no medicines found, return empty array []
 - Do NOT invent medicine names that aren't in the text
 

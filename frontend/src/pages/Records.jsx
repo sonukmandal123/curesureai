@@ -139,7 +139,7 @@ const Records = () => {
                   <div className="mb-4">
                     <h3 className="text-xl font-extrabold text-slate-800 leading-tight mb-2 group-hover:text-primary transition-colors">
                       {isPrescription 
-                        ? (record.issue || 'General Prescription')
+                        ? (record.diagnosis || 'General Prescription')
                         : (record.reportType || 'Health Report')}
                     </h3>
                   </div>
@@ -166,8 +166,15 @@ const Records = () => {
                       <div>
                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Medication Regimen</p>
                         <div className="flex flex-wrap gap-2">
-                          {record.medications && record.medications.length > 0 ? (
-                            record.medications.map((med, idx) => (
+                          {record.medicines && record.medicines.length > 0 ? (
+                            record.medicines.map((med, idx) => (
+                              <div key={idx} className="flex flex-col gap-0.5 px-3 py-2 bg-slate-50 text-slate-600 rounded-lg border border-slate-100 group-hover:bg-white group-hover:border-primary/20">
+                                <span className="text-xs font-bold text-slate-800">{med.name}</span>
+                                {med.dosage && <span className="text-[10px] text-primary font-medium">{med.dosage}</span>}
+                              </div>
+                            ))
+                          ) : record.medications && record.medications.length > 0 ? (
+                             record.medications.map((med, idx) => (
                               <div key={idx} className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 text-slate-600 rounded-lg text-xs font-bold border border-slate-100 group-hover:bg-white group-hover:border-primary/20">
                                 {med}
                               </div>
